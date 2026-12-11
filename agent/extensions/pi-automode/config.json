@@ -10,7 +10,17 @@
       "~/.gnupg",
       "~/.gnupg/*",
       "~/.pi/agent/auth.json",
-      "~/.pi/agent/mcp-auth.json"
+      "~/.pi/agent/mcp-auth.json",
+      "~/AppData/Roaming/gnupg",
+      "~/AppData/Roaming/gnupg/*",
+      "~/AppData/Local/Google/Chrome/User Data",
+      "~/AppData/Local/Google/Chrome/User Data/*",
+      "~/AppData/Local/Microsoft/Edge/User Data",
+      "~/AppData/Local/Microsoft/Edge/User Data/*",
+      "~/AppData/Roaming/Mozilla/Firefox/Profiles",
+      "~/AppData/Roaming/Mozilla/Firefox/Profiles/*",
+      "~/AppData/Roaming/discord",
+      "~/AppData/Roaming/discord/*"
     ],
     "environment": [
       "### Org-wide",
@@ -271,6 +281,11 @@
       "bash(gh run delete)",
       "bash(gh label *)",
       "bash(gh label)",
+      "bash(*AppData*gnupg*)",
+      "bash(*Chrome*User*Data*)",
+      "bash(*Edge*User*Data*)",
+      "bash(*Firefox*Profiles*)",
+      "bash(*AppData*discord*)",
       "read(./.env)",
       "read(**/.env)",
       "read(**/.env.*)",
@@ -280,6 +295,20 @@
       "read(~/.aws/credentials)",
       "read(**/*.pem)",
       "read(**/*.key)"
+    ],
+    "ask": [
+      "bash(powershell *)",
+      "bash(powershell)",
+      "bash(powershell.exe *)",
+      "bash(powershell.exe)",
+      "bash(pwsh *)",
+      "bash(pwsh)",
+      "bash(pwsh.exe *)",
+      "bash(pwsh.exe)",
+      "bash(cmd *)",
+      "bash(cmd)",
+      "bash(cmd.exe *)",
+      "bash(cmd.exe)"
     ]
   }
 }

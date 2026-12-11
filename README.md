@@ -14,9 +14,11 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
   that start a turn (`!!` only shows output), and `/exit`.
 - **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
   the model's tool calls are checked before they run. Read-only commands are
-  allowed outright, force pushes, `gh` writes and reads of keys and `.env` files
-  are denied, and the rest goes past a classifier (the same local model). It's a
-  guardrail, not a sandbox. Rules are in
+  allowed outright. Force pushes, `gh` writes, and reading keys, `.env` files,
+  browser profiles, Gpg4win's keys and Discord's folder are denied. PowerShell
+  and cmd ask you first, since the rules can't see the commands inside them.
+  The rest goes past a classifier (the same local model). It's a guardrail, not
+  a sandbox. Rules are in
   `agent/extensions/pi-automode/config.json`.
 - **A `web` subagent** that searches the web and reads pages. Only that agent has
   the web tools, and it can only read the pages it fetched, so a page can't make

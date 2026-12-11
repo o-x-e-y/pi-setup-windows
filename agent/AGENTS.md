@@ -2,7 +2,6 @@
 
 This machine runs Windows 11. The bash tool runs Git Bash, so Unix tools
 such as ls, grep and sed work, and Windows paths are written as /c/Users/...
-For Windows-only tasks, run `powershell -NoProfile -Command "..."` from bash.
 
 Ask before deleting files outside the project you're working in.
 
