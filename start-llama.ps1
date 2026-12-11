@@ -1,10 +1,10 @@
 # Serves Qwen4 35B-A3B for pi on http://127.0.0.1:9318. The first run
-# downloads the model (about 36 GB) into the Hugging Face cache.
+# downloads the model (about 31 GB) into the Hugging Face cache.
 $ErrorActionPreference = "Stop"
 
 $llamaArgs = @(
   "serve"
-  "-hf", "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M"
+  "-hf", "unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL"
   "--alias", "qwen4"
   "--host", "127.0.0.1"
   "--port", "9318"

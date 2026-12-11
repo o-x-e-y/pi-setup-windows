@@ -1,5 +1,9 @@
 # pi-setup-windows
 
+**Model:** [unsloth/Qwen4-35B-A3B-GGUF, `UD-Q3_K_XL`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q3_K_XL),
+the quant [Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4) recommends
+for 16 GB GPUs such as the RX 9070 XT. `start-llama.ps1` downloads it for you.
+
 A Windows setup for [pi](https://pi.dev), a minimal coding agent, running on a
 local Qwen4 35B-A3B model through llama.cpp. It's a port of a NixOS setup, tuned
 for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
@@ -17,12 +21,12 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 - **A `web` subagent** that searches the web and reads pages. Only that agent has
   the web tools, and it can only read the pages it fetched, so a page can't make
   it read your files and send them somewhere. The main session asks it questions.
-- **Qwen4 35B-A3B** (Unsloth's UD-Q4_K_M) on `http://127.0.0.1:9318`, with
+- **Qwen4 35B-A3B** (Unsloth's UD-Q3_K_XL) on `http://127.0.0.1:9318`, with
   64k context shared by the main session and one subagent.
 
 ## Install
 
-You need Windows 11 and about 40 GB free on an SSD for the model.
+You need Windows 11 and about 35 GB free on an SSD for the model.
 
 1. Install [Windows Terminal](https://aka.ms/terminal) if you don't have it, and
    use it for pi: the classic console has bugs that break pi's screen.
@@ -42,7 +46,7 @@ You need Windows 11 and about 40 GB free on an SSD for the model.
    powershell -ExecutionPolicy Bypass -File start-llama.ps1
    ```
 
-   The first run downloads about 36 GB. Wait until it says the server is
+   The first run downloads about 31 GB. Wait until it says the server is
    listening. Keep the window open; closing it frees the VRAM again.
 4. In another tab, `cd` to a project and run `pi`. The first start installs pi's
    packages with npm, which takes a minute.
@@ -51,8 +55,9 @@ Rerun `install.ps1` after pulling changes to this repo.
 
 ## How the model fits
 
-The UD-Q4_K_M download has two parts: the model itself (about 23 GB) and an
-n-gram embedding table (about 11.5 GB). `start-llama.ps1`:
+The settings follow Unsloth's guide. The UD-Q3_K_XL download has two parts: the
+model itself (about 19.5 GB) and an n-gram embedding table (about 11.5 GB).
+`start-llama.ps1`:
 
 - keeps the MoE experts in RAM (`--cpu-moe`) with a 4 GB cache of the busiest
   experts on the GPU (`--moe-cache-mib`), and everything else on the GPU;
@@ -75,9 +80,9 @@ These settings are untested on this hardware, so expect to tune them in
   `contextWindow` in `agent/models.json`).
 - **Spare VRAM** (check Task Manager while it runs): raise `--moe-cache-mib`.
 - **An error about `draft-mtp`:** remove the two `--spec-` lines.
-- **Too slow, or RAM full:** Unsloth suggests a 3-bit quant for 16 GB cards.
-  Replace `UD-Q4_K_M` with `UD-Q3_K_XL` (about 31 GB), or try `UD-IQ4_XS`
-  (about 32 GB) to stay at 4 bits.
+- **Runs well and you want 4 bits:** replace `UD-Q3_K_XL` with `UD-IQ4_XS`
+  (about 32 GB), which Unsloth recommends for 24 GB setups. The model then
+  leans harder on RAM.
 
 ## What changed from the NixOS setup
 
