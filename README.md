@@ -19,8 +19,8 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
   the files where Steam and Epic keep their logins, or writing to the Startup
   folder or a PowerShell profile. Game folders and launcher logs stay open, so pi
   can help fix a game.
-  PowerShell, cmd, `wsl` and other Windows script hosts ask you first, since the
-  rules can't see the commands inside them.
+  `mshta`, `cscript`, `wscript` and `rundll32` are denied: they run scripts the
+  rules can't see into, and they mostly turn up in malware.
   The rest goes past a classifier (the same local model). It's a guardrail, not
   a sandbox. Rules are in
   `agent/extensions/pi-automode/config.json`.
