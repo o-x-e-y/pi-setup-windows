@@ -1,18 +1,13 @@
 {
   "defaultProvider": "llama-server",
   "defaultModel": "qwen4",
-  "theme": "gruvbox",
   "packages": [
-    "npm:pi-claude-shimmer@1.0.8",
-    "npm:pi-startup-header@0.4.0",
-    "npm:@nicknisi/pi-stash@0.2.2",
     {
       "source": "npm:pi-quiver@6.19.0",
       "extensions": [],
       "prompts": []
     },
     "npm:@czottmann/pi-automode@1.18.0",
-    "npm:pi-bang@0.1.1",
     {
       "source": "npm:@tintinweb/pi-subagents@0.26.3",
       "skills": []

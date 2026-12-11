@@ -3,6 +3,12 @@ param(
   [switch]$NoAutostart
 )
 $ErrorActionPreference = "Stop"
+# install.cmd runs this in a window that closes when it ends.
+trap {
+  Write-Host $_ -ForegroundColor Red
+  Read-Host "Press Enter to close"
+  exit 1
+}
 
 function Update-Path {
   $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
@@ -34,6 +40,12 @@ foreach ($file in Get-ChildItem $source -Recurse -File) {
   $relative = $file.FullName.Substring($source.Length + 1)
   $target = Join-Path $agentDir $relative
   $content = [IO.File]::ReadAllText($file.FullName).Replace("__AGENT_DIR__", $agentDir.Replace("\", "/"))
+  # pi's installer saves where it put Git Bash as shellPath, and pi finds
+  # nothing else there.
+  if ($relative -eq "settings.json" -and (Test-Path $target)) {
+    $shellPath = ([IO.File]::ReadAllText($target) | ConvertFrom-Json).shellPath
+    if ($shellPath) { $content = $content -replace "^\{", "{`n  `"shellPath`": $(ConvertTo-Json $shellPath)," }
+  }
   New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
   if ((Test-Path $target) -and [IO.File]::ReadAllText($target) -ne $content) {
     Copy-Item $target "$target.bak" -Force
@@ -68,21 +80,28 @@ foreach ($value in $png.Length, 22) { $writer.Write([uint32]$value) }
 $writer.Write($png)
 $writer.Dispose()
 
+# The shortcuts run the scripts from here, so the downloaded folder can go.
+$setupDir = Join-Path $env:LOCALAPPDATA "pi-setup"
+New-Item -ItemType Directory -Force $setupDir | Out-Null
+foreach ($script in "start-llama.ps1", "open-pi.ps1", "update.ps1") {
+  Copy-Item (Join-Path $PSScriptRoot $script) $setupDir -Force
+}
+
 $shell = New-Object -ComObject WScript.Shell
 $programs = [Environment]::GetFolderPath("Programs")
 $shortcut = $shell.CreateShortcut((Join-Path $programs "Pi.lnk"))
 # --headless gives the script and the Pi Web server it starts no window.
 $shortcut.TargetPath = Join-Path $env:SystemRoot "System32\conhost.exe"
-$shortcut.Arguments = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "open-pi.ps1")`""
+$shortcut.Arguments = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $setupDir "open-pi.ps1")`""
 $shortcut.IconLocation = $icon
 $shortcut.Save()
 $shortcut = $shell.CreateShortcut((Join-Path $programs "Update Pi.lnk"))
 $shortcut.TargetPath = "powershell.exe"
-$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "update.ps1")`""
+$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $setupDir "update.ps1")`""
 $shortcut.Save()
 Write-Host "Added Pi and Update Pi to the Start menu"
 
-$serverArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "start-llama.ps1")`""
+$serverArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $setupDir "start-llama.ps1")`""
 
 if (-not $NoAutostart) {
   $startup = [Environment]::GetFolderPath("Startup")
@@ -104,3 +123,7 @@ try {
 } finally {
   $client.Dispose()
 }
+
+Write-Host ""
+Write-Host "Done. Open Pi from the Start menu. It can answer once the model server's window says it's listening."
+Read-Host "Press Enter to close"

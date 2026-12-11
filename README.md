@@ -13,11 +13,8 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 
 - **Pi** in the Start menu: [Pi Web](https://github.com/agegr/pi-web), a chat
   window for pi that looks like the chatbot apps. Pick a folder, then ask.
-  It runs the same pi, with the same packages and rules as below.
-- **Update Pi** in the Start menu, which pulls this repo and runs
-  `install.ps1` again.
-- **pi** in a terminal too, with a gruvbox theme, a startup header, stash (`ctrl+s`), `!` commands
-  that start a turn (`!!` only shows output), and `/exit`.
+- **Update Pi** in the Start menu, which downloads this repo again and reruns
+  the install.
 - **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
   the model's tool calls are checked before they run. Read-only commands are
   allowed outright. Force pushes and `gh` writes are denied, and so is reading
@@ -29,7 +26,8 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
   rules can't see into, and they mostly turn up in malware.
   The rest goes past a classifier (the same local model). It's a guardrail, not
   a sandbox. Rules are in
-  `agent/extensions/pi-automode/config.json`.
+  `agent/extensions/pi-automode/config.json`. Leave Pi Web's PowerShell switch
+  off: the rules for commands are written for its `bash` tool.
 - **A `web` subagent** that searches the web and reads pages. Only that agent has
   the web tools, and it can only read the pages it fetched, so a page can't make
   it read your files and send them somewhere. The main session asks it questions.
@@ -42,30 +40,25 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 
 You need Windows 11 and about 35 GB free on an SSD for the model.
 
-1. Clone this repo, open PowerShell in it and run:
+1. On this repo's GitHub page, click **Code → Download ZIP**, and extract it.
+2. Double-click `install.cmd` in the extracted folder. If Windows warns that
+   it comes from the internet, choose **Run**.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File install.ps1
-   ```
-
-   This installs pi (with Node.js and Git Bash, which pi asks about), llama.cpp
-   and Pi Web if they're missing, and copies `agent/` to `~/.pi/agent`. A file
-   there that differs is saved as `<name>.bak` first. It adds **Pi** and
-   **Update Pi** to the Start menu. Then it starts the model server
-   (`start-llama.ps1`) in a new window, and from then on whenever you log in,
-   minimized. Add `-NoAutostart` to skip the login part.
-2. The server's first start downloads about 31 GB. Wait until it says it's
-   listening.
-3. Open **Pi** from the Start menu. The first session installs pi's packages
-   with npm, which takes a minute.
+   It installs pi (with Node.js and Git Bash: answer **Y** when it asks),
+   llama.cpp and Pi Web, and copies `agent/` to `~/.pi/agent`. A file there
+   that differs is saved as `<name>.bak` first. It adds **Pi** and
+   **Update Pi** to the Start menu, and starts the model server in a new window,
+   and from then on whenever you log in, minimized. Its scripts are kept in
+   `%LOCALAPPDATA%\pi-setup`, so you can delete the extracted folder afterwards.
+3. The model server's first start downloads about 31 GB. Wait until its window
+   says it's listening.
+4. Open **Pi** from the Start menu. The first session installs pi's packages,
+   which takes a minute.
 
 **Pi** starts the model server too if it isn't running, and Pi Web in the
 background, then opens it in an Edge app window. Closing the window leaves
 Pi Web running until you log out; its sessions shut down after 10 idle minutes.
 If it doesn't start, its output is in `%LOCALAPPDATA%\pi-web.log`.
-
-To use pi in a terminal instead, `cd` to a project and run `pi`. Both share
-sessions and settings.
 
 ## How the model fits
 
@@ -84,8 +77,7 @@ model itself (about 19.5 GB) and an n-gram embedding table (about 11.5 GB).
   reply after a break takes longer, and a long session's context is processed
   again.
 
-Closing the server's window stops it until you log in again, or run
-`start-llama.ps1` yourself.
+Closing the server's window stops it until you open **Pi** or log in again.
 
 llama.cpp's installer picks the Vulkan backend for AMD unless the HIP SDK is
 installed. To try ROCm, install the
@@ -95,7 +87,8 @@ then reinstall llama.cpp with `irm https://llama.app/install.ps1 | iex`.
 ## If it doesn't run well
 
 These settings are untested on this hardware, so expect to tune them in
-`start-llama.ps1`:
+`start-llama.ps1` here, and push: **Update Pi** brings the change over. An edit to
+the copy in `%LOCALAPPDATA%\pi-setup` lasts until the next update.
 
 - **Out of VRAM at startup:** lower `--moe-cache-mib`, or `--ctx-size` (then also
   `contextWindow` in `agent/models.json`).
@@ -117,13 +110,17 @@ These settings are untested on this hardware, so expect to tune them in
   files and for weakening Windows Defender or the firewall.
   NixOS and personal-tool rules are gone.
 - The bash tool runs Git Bash.
-- Pi Web is the main way in, so pi-open-tui is gone: its footer looked out of
-  place there.
+- Pi Web replaces the terminal, so the packages and settings that only change
+  the terminal are gone: pi-open-tui, pi-startup-header, pi-claude-shimmer,
+  pi-stash, pi-bang, the theme, the keybindings and `/exit`.
+- Installing and updating need no git: `install.cmd` runs from the ZIP, and
+  **Update Pi** downloads it again.
 
 ## Updating
 
-**Update Pi** in the Start menu pulls this repo and runs `install.ps1` again,
-keeping the login autostart the way it was. Nothing updates on its own:
+**Update Pi** in the Start menu downloads this repo's `main` branch and runs
+its `install.ps1`, keeping the login autostart the way it was. Nothing updates
+on its own:
 
 - `agent/settings.json` pins every pi package to a version, and `install.ps1`
   pins Pi Web (`$piWebVersion`). Extensions run inside pi with your full
