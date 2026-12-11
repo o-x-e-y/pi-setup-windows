@@ -5,12 +5,18 @@ the quant [Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4) recommen
 for 16 GB GPUs such as the RX 9070 XT. `start-llama.ps1` downloads it for you.
 
 A Windows setup for [pi](https://pi.dev), a minimal coding agent, running on a
-local Qwen4 35B-A3B model through llama.cpp. It's a port of a NixOS setup, tuned
+local Qwen4 35B-A3B model through llama.cpp, with a chat window you open from
+the Start menu. It's a port of a NixOS setup, tuned
 for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 
 ## What you get
 
-- **pi** with a gruvbox theme, a startup header, stash (`ctrl+s`), `!` commands
+- **Pi** in the Start menu: [Pi Web](https://github.com/agegr/pi-web), a chat
+  window for pi that looks like the chatbot apps. Pick a folder, then ask.
+  It runs the same pi, with the same packages and rules as below.
+- **Update Pi** in the Start menu, which pulls this repo and runs
+  `install.ps1` again.
+- **pi** in a terminal too, with a gruvbox theme, a startup header, stash (`ctrl+s`), `!` commands
   that start a turn (`!!` only shows output), and `/exit`.
 - **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
   the model's tool calls are checked before they run. Read-only commands are
@@ -42,17 +48,24 @@ You need Windows 11 and about 35 GB free on an SSD for the model.
    powershell -ExecutionPolicy Bypass -File install.ps1
    ```
 
-   This installs pi (with Node.js and Git Bash, which pi asks about) and llama.cpp
-   if they're missing, and copies `agent/` to `~/.pi/agent`. A file there that
-   differs is saved as `<name>.bak` first. Then it starts the model server
+   This installs pi (with Node.js and Git Bash, which pi asks about), llama.cpp
+   and Pi Web if they're missing, and copies `agent/` to `~/.pi/agent`. A file
+   there that differs is saved as `<name>.bak` first. It adds **Pi** and
+   **Update Pi** to the Start menu. Then it starts the model server
    (`start-llama.ps1`) in a new window, and from then on whenever you log in,
    minimized. Add `-NoAutostart` to skip the login part.
 2. The server's first start downloads about 31 GB. Wait until it says it's
    listening.
-3. In another tab, `cd` to a project and run `pi`. The first start installs pi's
-   packages with npm, which takes a minute.
+3. Open **Pi** from the Start menu. The first session installs pi's packages
+   with npm, which takes a minute.
 
-Rerun `install.ps1` after pulling changes to this repo.
+**Pi** starts the model server too if it isn't running, and Pi Web in the
+background, then opens it in an Edge app window. Closing the window leaves
+Pi Web running until you log out; its sessions shut down after 10 idle minutes.
+If it doesn't start, its output is in `%LOCALAPPDATA%\pi-web.log`.
+
+To use pi in a terminal instead, `cd` to a project and run `pi`. Both share
+sessions and settings.
 
 ## How the model fits
 
@@ -104,9 +117,20 @@ These settings are untested on this hardware, so expect to tune them in
   files and for weakening Windows Defender or the firewall.
   NixOS and personal-tool rules are gone.
 - The bash tool runs Git Bash.
+- Pi Web is the main way in, so pi-open-tui is gone: its footer looked out of
+  place there.
 
-## Updating packages
+## Updating
 
-`agent/settings.json` pins every pi package to a version. Extensions run inside
-pi with your full permissions, and auto mode doesn't check them, so read a
-package's source before adding or bumping it.
+**Update Pi** in the Start menu pulls this repo and runs `install.ps1` again,
+keeping the login autostart the way it was. Nothing updates on its own:
+
+- `agent/settings.json` pins every pi package to a version, and `install.ps1`
+  pins Pi Web (`$piWebVersion`). Extensions run inside pi with your full
+  permissions, and auto mode doesn't check them, so read a package's source
+  before adding or bumping it.
+- Pi Web runs its own copy of pi, so bumping it also updates the pi behind the
+  Pi window. Check that auto mode still loads after a bump (`/automode`).
+- Plugins installed or changed in Pi Web's settings are saved to the same
+  `~/.pi/agent/settings.json`, which the next update overwrites. The old
+  version stays in `settings.json.bak`.

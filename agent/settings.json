@@ -4,7 +4,6 @@
   "theme": "gruvbox",
   "packages": [
     "npm:pi-claude-shimmer@1.0.8",
-    "npm:pi-open-tui@0.4.10",
     "npm:pi-startup-header@0.4.0",
     "npm:@nicknisi/pi-stash@0.2.2",
     {
