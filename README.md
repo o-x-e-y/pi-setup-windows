@@ -60,6 +60,11 @@ background, then opens it in an Edge app window. Closing the window leaves
 Pi Web running until you log out; its sessions shut down after 10 idle minutes.
 If it doesn't start, its output is in `%LOCALAPPDATA%\pi-web.log`.
 
+The chat text starts small. Pi Web's **Settings** has its font size (15 is
+comfortable) and a theme picker, where Ember and Zenburn are the closest to
+gruvbox. **Ctrl + =** zooms the rest of the window. The window remembers all
+three.
+
 ## How the model fits
 
 The settings follow Unsloth's guide. The UD-Q3_K_XL download has two parts: the
