@@ -1,34 +1,36 @@
 # pi-setup-windows
 
 **Model:** [unsloth/Qwen4-35B-A3B-GGUF, `UD-Q3_K_XL`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q3_K_XL),
-the quant [Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4) recommends
-for 16 GB GPUs such as the RX 9070 XT.
+de quant die [Unsloths Qwen4-gids](https://unsloth.ai/docs/models/qwen4) aanraadt
+voor GPU's met 16 GB, zoals de RX 9070 XT.
 
-A local AI assistant for Windows 11: [pi](https://pi.dev) in a chat window,
-running Qwen4 35B-A3B on your own PC through llama.cpp.
+Een lokale AI-assistent voor Windows 11: [pi](https://pi.dev) in een chatvenster,
+met Qwen4 35B-A3B die via llama.cpp op je eigen pc draait.
 
-## Install
+## Installeren
 
-You need about 35 GB free on an SSD.
+Je hebt ongeveer 35 GB vrij nodig op een SSD.
 
-1. Click **Code → Download ZIP** on this page and extract it.
-2. Double-click `install.cmd`. If Windows warns about it, choose **Run**.
-   Answer **Y** to the questions it asks.
-3. A model server window opens and downloads the model (about 31 GB) the first
-   time. Wait until it says it's listening.
-4. Open **Pi** from the Start menu, pick a folder and ask away.
+1. Klik op deze pagina op **Code → Download ZIP** en pak het bestand uit.
+2. Dubbelklik op `install.cmd`. Als Windows waarschuwt, kies je **Uitvoeren**
+   (**Run**). Beantwoord de vragen die het stelt met **Y**.
+3. Er opent een venster met de modelserver, dat de eerste keer het model
+   downloadt (ongeveer 31 GB). Wacht tot er staat dat hij luistert (*listening*).
+4. Open **Pi** vanuit het Startmenu, kies een map en stel je vraag.
 
-## Good to know
+## Goed om te weten
 
-- **Update Pi** in the Start menu installs the latest version of this setup.
-- The model server starts when you log in and unloads the model after 10 idle
-  minutes, so the first reply after a break is slower.
-- The text starts small: set the font size in Pi's **Settings** (15 works well).
-- Pi checks the model's actions before they run: reading passwords and keys and
-  similar risky things are blocked, and unclear actions are reviewed by the model
-  first. It's a guardrail, not a guarantee, so keep an eye on what it does.
-- Deleted files go to the Recycle Bin.
-- If Windows asks for admin rights while Pi works, that's Pi asking. Click Yes
-  only if it matches what you asked for. Don't run Pi as administrator.
-- If Pi doesn't open, its log is in `%LOCALAPPDATA%\pi-web.log`. If the model
-  runs badly, the settings are in `start-llama.ps1`.
+- **Update Pi** in het Startmenu installeert de nieuwste versie van deze setup.
+- De modelserver start als je inlogt en haalt het model na 10 minuten zonder
+  gebruik uit het geheugen, dus het eerste antwoord na een pauze duurt langer.
+- De tekst is in het begin klein: stel de lettergrootte in onder **Settings** in
+  Pi (15 werkt goed).
+- Pi controleert wat het model wil doen voordat het gebeurt: wachtwoorden en
+  sleutels lezen en vergelijkbare riskante dingen zijn geblokkeerd, en twijfelachtige
+  acties beoordeelt het model eerst. Het is een vangrail, geen garantie, dus let op
+  wat het doet.
+- Verwijderde bestanden gaan naar de Prullenbak.
+- Vraagt Windows om beheerdersrechten terwijl Pi bezig is, dan is dat Pi. Klik
+  alleen op Ja als het past bij wat je vroeg. Start Pi niet als administrator.
+- Opent Pi niet, dan staat het logboek in `%LOCALAPPDATA%\pi-web.log`. Draait het
+  model slecht, dan staan de instellingen in `start-llama.ps1`.
