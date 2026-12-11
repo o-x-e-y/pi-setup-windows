@@ -14,9 +14,11 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
   that start a turn (`!!` only shows output), and `/exit`.
 - **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
   the model's tool calls are checked before they run. Read-only commands are
-  allowed outright. Force pushes, `gh` writes, and reading keys, `.env` files,
-  browser profiles, Gpg4win's keys and Discord's folder are denied. PowerShell
-  and cmd ask you first, since the rules can't see the commands inside them.
+  allowed outright. Force pushes and `gh` writes are denied, and so is reading
+  keys, `.env` files, browser profiles, Gpg4win's keys, and the Discord, Steam,
+  Epic and EA folders, or writing to the Startup folder or a PowerShell profile.
+  PowerShell, cmd, `wsl` and other Windows script hosts ask you first, since the
+  rules can't see the commands inside them.
   The rest goes past a classifier (the same local model). It's a guardrail, not
   a sandbox. Rules are in
   `agent/extensions/pi-automode/config.json`.
@@ -24,7 +26,9 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
   the web tools, and it can only read the pages it fetched, so a page can't make
   it read your files and send them somewhere. The main session asks it questions.
 - **Qwen4 35B-A3B** (Unsloth's UD-Q3_K_XL) on `http://127.0.0.1:9318`, with
-  64k context shared by the main session and one subagent.
+  128k context shared by the main session and one subagent.
+- **`trash`**, which moves files to the Recycle Bin. pi uses it instead of `rm`,
+  which deletes for good.
 
 ## Install
 

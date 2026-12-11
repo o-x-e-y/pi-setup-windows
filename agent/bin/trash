@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Moves files and folders to the Recycle Bin, which Git Bash's rm skips.
+set -euo pipefail
+
+if [ $# -eq 0 ]; then
+  echo "usage: trash <path>..." >&2
+  exit 1
+fi
+
+paths=""
+for path in "$@"; do
+  if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+    echo "trash: $path: no such file or directory" >&2
+    exit 1
+  fi
+  paths+="$(cygpath -w "$(realpath -s "$path")")"$'\n'
+done
+
+TRASH_PATHS="$paths" powershell.exe -NoProfile -NonInteractive -Command '
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName Microsoft.VisualBasic
+foreach ($path in $env:TRASH_PATHS.Split([char]10, [StringSplitOptions]::RemoveEmptyEntries)) {
+  if (Test-Path -LiteralPath $path -PathType Container) {
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($path, "OnlyErrorDialogs", "SendToRecycleBin")
+  } else {
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($path, "OnlyErrorDialogs", "SendToRecycleBin")
+  }
+}'

@@ -3,7 +3,8 @@
 This machine runs Windows 11. The bash tool runs Git Bash, so Unix tools
 such as ls, grep and sed work, and Windows paths are written as /c/Users/...
 
-Ask before deleting files outside the project you're working in.
+To delete files or directories, use `trash` rather than `rm`, so they go to
+the Recycle Bin and can be restored from there.
 
 Use YAGNI principles when programming. Don't add comments unless the
 reason for something isn't clear from the code, for example when the

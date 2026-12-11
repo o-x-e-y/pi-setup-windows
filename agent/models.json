@@ -13,7 +13,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 65536,
+          "contextWindow": 131072,
           "compat": {
             "thinkingFormat": "qwen-chat-template"
           }

@@ -24,10 +24,10 @@ $llamaArgs = @(
   # A subagent gets its own slot in one shared KV pool. When it runs, the
   # waiting session's slot is saved to the RAM prompt cache and restored
   # afterwards.
-  "--ctx-size", "65536"
+  "--ctx-size", "131072"
   "--parallel", "2"
   "--kv-unified"
-  "--cache-ram", "2048"
+  "--cache-ram", "4096"
   "--temp", "1.0"
   "--top-p", "0.95"
   "--top-k", "20"
