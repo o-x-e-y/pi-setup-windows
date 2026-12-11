@@ -1,0 +1,24 @@
+{
+  "providers": {
+    "llama-server": {
+      "baseUrl": "http://127.0.0.1:9318/v1",
+      "api": "openai-completions",
+      "apiKey": "none",
+      "models": [
+        {
+          "id": "qwen4",
+          "name": "Qwen4 35B-A3B",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "compat": {
+            "thinkingFormat": "qwen-chat-template"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+# pi-setup-windows
+
+A Windows setup for [pi](https://pi.dev), a minimal coding agent, running on a
+local Qwen4 35B-A3B model through llama.cpp. It's a port of a NixOS setup, tuned
+for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
+
+## What you get
+
+- **pi** with a gruvbox theme, a startup header, stash (`ctrl+s`), `!` commands
+  that start a turn (`!!` only shows output), and `/exit`.
+- **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
+  the model's tool calls are checked before they run. Read-only commands are
+  allowed outright, force pushes, `gh` writes and reads of keys and `.env` files
+  are denied, and the rest goes past a classifier (the same local model). It's a
+  guardrail, not a sandbox. Rules are in
+  `agent/extensions/pi-automode/config.json`.
+- **A `web` subagent** that searches the web and reads pages. Only that agent has
+  the web tools, and it can only read the pages it fetched, so a page can't make
+  it read your files and send them somewhere. The main session asks it questions.
+- **Qwen4 35B-A3B** (Unsloth's UD-Q4_K_M) on `http://127.0.0.1:9318`, with
+  64k context shared by the main session and one subagent.
+
+## Install
+
+You need Windows 11 and about 40 GB free on an SSD for the model.
+
+1. Install [Windows Terminal](https://aka.ms/terminal) if you don't have it, and
+   use it for pi: the classic console has bugs that break pi's screen.
+2. Clone this repo, open PowerShell in it and run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File install.ps1
+   ```
+
+   This installs pi (with Node.js and Git Bash, which pi asks about) and llama.cpp
+   if they're missing, then copies `agent/` to `~/.pi/agent`. A file there that
+   differs is saved as `<name>.bak` first. Add `-Autostart` to also start the
+   model server, minimized, whenever you log in.
+3. Start the model server:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File start-llama.ps1
+   ```
+
+   The first run downloads about 36 GB. Wait until it says the server is
+   listening. Keep the window open; closing it frees the VRAM again.
+4. In another tab, `cd` to a project and run `pi`. The first start installs pi's
+   packages with npm, which takes a minute.
+
+Rerun `install.ps1` after pulling changes to this repo.
+
+## How the model fits
+
+The UD-Q4_K_M download has two parts: the model itself (about 23 GB) and an
+n-gram embedding table (about 11.5 GB). `start-llama.ps1`:
+
+- keeps the MoE experts in RAM (`--cpu-moe`) with a 4 GB cache of the busiest
+  experts on the GPU (`--moe-cache-mib`), and everything else on the GPU;
+- memory-maps the embedding table and reads it from disk as needed
+  (`--load-mode mmap --lazy-mode on`), so it doesn't take RAM;
+- uses the model's built-in multi-token prediction to speed up generation
+  (`--spec-type draft-mtp`).
+
+llama.cpp's installer picks the Vulkan backend for AMD unless the HIP SDK is
+installed. To try ROCm, install the
+[HIP SDK](https://rocm.docs.amd.com/projects/install-on-windows/en/latest/install/install.html),
+then reinstall llama.cpp with `irm https://llama.app/install.ps1 | iex`.
+
+## If it doesn't run well
+
+These settings are untested on this hardware, so expect to tune them in
+`start-llama.ps1`:
+
+- **Out of VRAM at startup:** lower `--moe-cache-mib`, or `--ctx-size` (then also
+  `contextWindow` in `agent/models.json`).
+- **Spare VRAM** (check Task Manager while it runs): raise `--moe-cache-mib`.
+- **An error about `draft-mtp`:** remove the two `--spec-` lines.
+- **Too slow, or RAM full:** Unsloth suggests a 3-bit quant for 16 GB cards.
+  Replace `UD-Q4_K_M` with `UD-Q3_K_XL` (about 31 GB), or try `UD-IQ4_XS`
+  (about 32 GB) to stay at 4 bits.
+
+## What changed from the NixOS setup
+
+- No calendar agent, MCP servers or personal skills.
+- Web search tries SearXNG on `127.0.0.1:8888` first and falls back to Exa's
+  free search when nothing runs there, which is what happens on a fresh install.
+  Set `SEARXNG_URL` if you run SearXNG elsewhere.
+- llama-server isn't a background service: you start it, or `-Autostart` does.
+- Auto mode's rules describe a Windows PC and add soft denies for deleting
+  outside the project and for registry, service and scheduled-task changes.
+  NixOS and personal-tool rules are gone.
+- The bash tool runs Git Bash.
+
+## Updating packages
+
+`agent/settings.json` pins every pi package to a version. Extensions run inside
+pi with your full permissions, and auto mode doesn't check them, so read a
+package's source before adding or bumping it.

@@ -1,0 +1,8 @@
+{
+  "disableDefaultAgents": true,
+  "fallbackSubagent": "none",
+  "toolDescriptionMode": "compact",
+  "maxConcurrentForeground": 1,
+  "workflowsEnabled": false,
+  "schedulingEnabled": false
+}
