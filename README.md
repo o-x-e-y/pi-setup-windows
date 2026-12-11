@@ -28,9 +28,7 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 
 You need Windows 11 and about 35 GB free on an SSD for the model.
 
-1. Install [Windows Terminal](https://aka.ms/terminal) if you don't have it, and
-   use it for pi: the classic console has bugs that break pi's screen.
-2. Clone this repo, open PowerShell in it and run:
+1. Clone this repo, open PowerShell in it and run:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File install.ps1
@@ -40,7 +38,7 @@ You need Windows 11 and about 35 GB free on an SSD for the model.
    if they're missing, then copies `agent/` to `~/.pi/agent`. A file there that
    differs is saved as `<name>.bak` first. Add `-Autostart` to also start the
    model server, minimized, whenever you log in.
-3. Start the model server:
+2. Start the model server:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File start-llama.ps1
@@ -48,7 +46,7 @@ You need Windows 11 and about 35 GB free on an SSD for the model.
 
    The first run downloads about 31 GB. Wait until it says the server is
    listening. Keep the window open; closing it frees the VRAM again.
-4. In another tab, `cd` to a project and run `pi`. The first start installs pi's
+3. In another tab, `cd` to a project and run `pi`. The first start installs pi's
    packages with npm, which takes a minute.
 
 Rerun `install.ps1` after pulling changes to this repo.
