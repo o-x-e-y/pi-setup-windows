@@ -35,17 +35,12 @@ You need Windows 11 and about 35 GB free on an SSD for the model.
    ```
 
    This installs pi (with Node.js and Git Bash, which pi asks about) and llama.cpp
-   if they're missing, then copies `agent/` to `~/.pi/agent`. A file there that
-   differs is saved as `<name>.bak` first. Add `-Autostart` to also start the
-   model server, minimized, whenever you log in.
-2. Start the model server:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File start-llama.ps1
-   ```
-
-   The first run downloads about 31 GB. Wait until it says the server is
-   listening. Keep the window open; closing it frees the VRAM again.
+   if they're missing, and copies `agent/` to `~/.pi/agent`. A file there that
+   differs is saved as `<name>.bak` first. Then it starts the model server
+   (`start-llama.ps1`) in a new window, and from then on whenever you log in,
+   minimized. Add `-NoAutostart` to skip the login part.
+2. The server's first start downloads about 31 GB. Wait until it says it's
+   listening.
 3. In another tab, `cd` to a project and run `pi`. The first start installs pi's
    packages with npm, which takes a minute.
 
@@ -62,7 +57,14 @@ model itself (about 19.5 GB) and an n-gram embedding table (about 11.5 GB).
 - memory-maps the embedding table and reads it from disk as needed
   (`--load-mode mmap --lazy-mode on`), so it doesn't take RAM;
 - uses the model's built-in multi-token prediction to speed up generation
-  (`--spec-type draft-mtp`).
+  (`--spec-type draft-mtp`);
+- unloads the model from RAM and VRAM after 10 minutes without requests
+  (`--sleep-idle-seconds 600`). The next request loads it again, so the first
+  reply after a break takes longer, and a long session's context is processed
+  again.
+
+Closing the server's window stops it until you log in again, or run
+`start-llama.ps1` yourself.
 
 llama.cpp's installer picks the Vulkan backend for AMD unless the HIP SDK is
 installed. To try ROCm, install the
@@ -88,7 +90,8 @@ These settings are untested on this hardware, so expect to tune them in
 - Web search tries SearXNG on `127.0.0.1:8888` first and falls back to Exa's
   free search when nothing runs there, which is what happens on a fresh install.
   Set `SEARXNG_URL` if you run SearXNG elsewhere.
-- llama-server isn't a background service: you start it, or `-Autostart` does.
+- llama-server starts from a shortcut in the Startup folder instead of a
+  service, and unloads the model when idle.
 - Auto mode's rules describe a Windows PC and add soft denies for deleting
   outside the project and for registry, service and scheduled-task changes.
   NixOS and personal-tool rules are gone.

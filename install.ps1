@@ -1,6 +1,6 @@
 param(
-  # Start the model server minimized whenever you log in.
-  [switch]$Autostart
+  # Don't start the model server minimized whenever you log in.
+  [switch]$NoAutostart
 )
 $ErrorActionPreference = "Stop"
 
@@ -43,13 +43,26 @@ foreach ($file in Get-ChildItem $source -Recurse -File) {
 }
 Write-Host "Wrote pi's config to $agentDir"
 
-if ($Autostart) {
+$serverArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "start-llama.ps1")`""
+
+if (-not $NoAutostart) {
   $startup = [Environment]::GetFolderPath("Startup")
   $shell = New-Object -ComObject WScript.Shell
   $shortcut = $shell.CreateShortcut((Join-Path $startup "llama-server for pi.lnk"))
   $shortcut.TargetPath = "powershell.exe"
-  $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "start-llama.ps1")`""
+  $shortcut.Arguments = $serverArgs
   $shortcut.WindowStyle = 7
   $shortcut.Save()
   Write-Host "llama-server now starts minimized when you log in"
+}
+
+$client = New-Object Net.Sockets.TcpClient
+try {
+  $client.Connect("127.0.0.1", 9318)
+  Write-Host "llama-server is already running"
+} catch {
+  Start-Process powershell.exe -ArgumentList $serverArgs
+  Write-Host "Started llama-server in a new window"
+} finally {
+  $client.Dispose()
 }

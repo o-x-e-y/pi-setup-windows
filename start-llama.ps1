@@ -8,6 +8,7 @@ $llamaArgs = @(
   "--alias", "qwen4"
   "--host", "127.0.0.1"
   "--port", "9318"
+  "--sleep-idle-seconds", "600"
   "--n-gpu-layers", "all"
   "--flash-attn", "on"
   # The experts don't fit in 16 GB of VRAM: they stay in RAM, and the GPU
