@@ -21,16 +21,6 @@
       "~/AppData/Roaming/Mozilla/Firefox/Profiles/*",
       "~/AppData/Roaming/discord",
       "~/AppData/Roaming/discord/*",
-      "C:/Program Files (x86)/Steam/config",
-      "C:/Program Files (x86)/Steam/config/*",
-      "~/AppData/Local/Steam",
-      "~/AppData/Local/Steam/*",
-      "~/AppData/Local/EpicGamesLauncher",
-      "~/AppData/Local/EpicGamesLauncher/*",
-      "~/AppData/Local/Electronic Arts",
-      "~/AppData/Local/Electronic Arts/*",
-      "C:/ProgramData/EA Desktop",
-      "C:/ProgramData/EA Desktop/*",
       "~/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
       "~/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup/*",
       "C:/ProgramData/Microsoft/Windows/Start Menu/Programs/StartUp",
@@ -43,6 +33,10 @@
       "~/OneDrive/Documents/WindowsPowerShell/*",
       "~/OneDrive/Documents/PowerShell",
       "~/OneDrive/Documents/PowerShell/*",
+      "C:/Program Files (x86)/Steam/config/config.vdf",
+      "C:/Program Files (x86)/Steam/config/loginusers.vdf",
+      "~/AppData/Local/Steam/local.vdf",
+      "~/AppData/Local/EpicGamesLauncher/Saved/Config/Windows/GameUserSettings.ini",
       "C:/Program Files (x86)/Steam/ssfn*"
     ],
     "environment": [
@@ -77,7 +71,7 @@
     "soft_deny": [
       "$defaults",
       "rm: `rm` or `Remove-Item` of any path. Files are deleted with `trash` so they can be restored from the Recycle Bin. Block unless the user asked for that exact deletion in this session.",
-      "Registry and system changes: `reg add`/`reg delete`, `Set-ItemProperty` on HKLM or HKCU, `Set-ExecutionPolicy`, `bcdedit`, `netsh`, Windows Defender exclusions (`Add-MpPreference`), and scheduled tasks or services (`schtasks`, `Register-ScheduledTask`, `sc create`, `New-Service`) change the whole machine. Block unless the user asked for that exact change in this session."
+      "Security settings: adding Windows Defender exclusions or turning off its protection (`Add-MpPreference`, `Set-MpPreference`), or turning off the firewall, weakens the machine against malware. Block unless the user asked for that exact change in this session."
     ]
   },
   "permissions": {
@@ -309,13 +303,12 @@
       "bash(*Edge*User*Data*)",
       "bash(*Firefox*Profiles*)",
       "bash(*AppData*discord*)",
-      "bash(*Steam*config*)",
+      "bash(*config/config.vdf*)",
+      "bash(*config\\config.vdf*)",
+      "bash(*loginusers.vdf*)",
+      "bash(*Steam*local.vdf*)",
       "bash(*Steam*ssfn*)",
-      "bash(*AppData*Steam*)",
-      "bash(*EpicGamesLauncher*)",
-      "bash(*Electronic*Arts*)",
-      "bash(*EA Desktop*)",
-      "bash(*EA\\ Desktop*)",
+      "bash(*EpicGamesLauncher*GameUserSettings.ini*)",
       "bash(*Programs*Startup*)",
       "bash(*PowerShell*profile.ps1*)",
       "read(./.env)",
@@ -360,9 +353,7 @@
       "bash(rundll32 *)",
       "bash(rundll32)",
       "bash(rundll32.exe *)",
-      "bash(rundll32.exe)",
-      "bash(start *)",
-      "bash(start)"
+      "bash(rundll32.exe)"
     ]
   }
 }

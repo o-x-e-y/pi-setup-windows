@@ -15,8 +15,10 @@ for an RX 9070 XT (16 GB VRAM) with 32 GB RAM.
 - **Auto mode** ([pi-automode](https://www.npmjs.com/package/@czottmann/pi-automode)):
   the model's tool calls are checked before they run. Read-only commands are
   allowed outright. Force pushes and `gh` writes are denied, and so is reading
-  keys, `.env` files, browser profiles, Gpg4win's keys, and the Discord, Steam,
-  Epic and EA folders, or writing to the Startup folder or a PowerShell profile.
+  keys, `.env` files, browser profiles, Gpg4win's keys, Discord's folder, and
+  the files where Steam and Epic keep their logins, or writing to the Startup
+  folder or a PowerShell profile. Game folders and launcher logs stay open, so pi
+  can help fix a game.
   PowerShell, cmd, `wsl` and other Windows script hosts ask you first, since the
   rules can't see the commands inside them.
   The rest goes past a classifier (the same local model). It's a guardrail, not
@@ -99,7 +101,7 @@ These settings are untested on this hardware, so expect to tune them in
 - llama-server starts from a shortcut in the Startup folder instead of a
   service, and unloads the model when idle.
 - Auto mode's rules describe a Windows PC and add soft denies for deleting
-  outside the project and for registry, service and scheduled-task changes.
+  files and for weakening Windows Defender or the firewall.
   NixOS and personal-tool rules are gone.
 - The bash tool runs Git Bash.
 
