@@ -1,8 +1,8 @@
 # pi-setup-windows
 
-**Model:** [unsloth/Muse-Glimmer-1.5-30B-GGUF, `UD-Q3_K_XL`](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF?show_file_info=Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf),
-de quant die [Unsloths Glimmer-gids](https://unsloth.ai/docs/models/muse-glimmer) aanraadt
-voor GPU's met 16 GB, zoals de RX 9070 XT.
+**Model:** [ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF, `IQ3_XXS`](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF),
+een quant die met 128k context en een drafter (die het antwoorden versnelt) past op
+GPU's met 16 GB, zoals de RX 9070 XT.
 
 Een lokale AI-assistent voor Windows 11: [pi](https://pi.dev) in een chatvenster,
 met Muse Glimmer 1.5 30B die via llama.cpp op je eigen pc draait.
@@ -15,7 +15,7 @@ Je hebt ongeveer 20 GB vrij nodig op een SSD.
 2. Dubbelklik op `install.cmd`. Als Windows waarschuwt, kies je **Uitvoeren**
    (**Run**). Beantwoord de vragen die het stelt met **Y**.
 3. Er opent een venster met de modelserver, dat de eerste keer het model
-   downloadt (ongeveer 16 GB). Wacht tot er staat dat hij luistert (*listening*).
+   downloadt (ongeveer 17 GB). Wacht tot er staat dat hij luistert (*listening*).
 4. Open **Pi** vanuit het Startmenu, kies een map en stel je vraag.
 
 ## Goed om te weten
