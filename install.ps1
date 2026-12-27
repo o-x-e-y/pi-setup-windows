@@ -37,12 +37,21 @@ $agentDir = if ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR } else { Jo
 $agentDir = [IO.Path]::GetFullPath($agentDir)
 $source = Join-Path $PSScriptRoot "agent"
 
+# The shortcuts run the scripts from here, so the downloaded folder can go.
+$setupDir = Join-Path $env:LOCALAPPDATA "pi-setup"
+New-Item -ItemType Directory -Force $setupDir | Out-Null
+
+# Without a key, any website open in the browser could use the model server.
+$keyFile = Join-Path $setupDir "api-key"
+if (-not (Test-Path $keyFile)) { [IO.File]::WriteAllText($keyFile, [guid]::NewGuid().ToString("N")) }
+$apiKey = [IO.File]::ReadAllText($keyFile)
+
 # ReadAllText instead of Get-Content: Windows PowerShell reads UTF-8 without a
 # BOM as the ANSI code page.
 foreach ($file in Get-ChildItem $source -Recurse -File) {
   $relative = $file.FullName.Substring($source.Length + 1)
   $target = Join-Path $agentDir $relative
-  $content = [IO.File]::ReadAllText($file.FullName).Replace("__AGENT_DIR__", $agentDir.Replace("\", "/"))
+  $content = [IO.File]::ReadAllText($file.FullName).Replace("__AGENT_DIR__", $agentDir.Replace("\", "/")).Replace("__API_KEY__", $apiKey)
   # pi's installer saves where it put Git Bash as shellPath, and pi finds
   # nothing else there.
   if ($relative -eq "settings.json" -and (Test-Path $target)) {
@@ -83,9 +92,6 @@ foreach ($value in $png.Length, 22) { $writer.Write([uint32]$value) }
 $writer.Write($png)
 $writer.Dispose()
 
-# The shortcuts run the scripts from here, so the downloaded folder can go.
-$setupDir = Join-Path $env:LOCALAPPDATA "pi-setup"
-New-Item -ItemType Directory -Force $setupDir | Out-Null
 foreach ($file in "start-llama.ps1", "models.ini", "open-pi.ps1", "update.ps1") {
   Copy-Item (Join-Path $PSScriptRoot $file) $setupDir -Force
 }

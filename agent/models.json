@@ -3,7 +3,7 @@
     "llama-server": {
       "baseUrl": "http://127.0.0.1:9318/v1",
       "api": "openai-completions",
-      "apiKey": "none",
+      "apiKey": "__API_KEY__",
       "models": [
         {
           "id": "muse-glimmer",
