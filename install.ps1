@@ -116,7 +116,7 @@ if (-not $NoAutostart) {
 $client = New-Object Net.Sockets.TcpClient
 try {
   $client.Connect("127.0.0.1", 9318)
-  Write-Host "llama-server is already running"
+  Write-Host "llama-server is already running. If this update changed the model, close its window and open Pi to load the new one."
 } catch {
   Start-Process powershell.exe -ArgumentList $serverArgs
   Write-Host "Started llama-server in a new window"

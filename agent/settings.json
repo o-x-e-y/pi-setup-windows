@@ -1,6 +1,7 @@
 {
   "defaultProvider": "llama-server",
-  "defaultModel": "qwen4",
+  "defaultModel": "muse-glimmer",
+  "defaultThinkingLevel": "high",
   "packages": [
     {
       "source": "npm:pi-quiver@6.19.0",

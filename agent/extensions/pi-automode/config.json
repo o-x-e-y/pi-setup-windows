@@ -1,6 +1,8 @@
 {
   "autoMode": {
     "classifierTimeoutMs": 60000,
+    "classifierReasoningLevel": "low",
+    "fastClassifierMaxTokens": 1024,
     "maxUserTranscriptTokens": 2000,
     "maxToolTranscriptTokens": 2000,
     "allowInsideWorkingDirectory": true,

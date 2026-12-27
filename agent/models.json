@@ -6,8 +6,8 @@
       "apiKey": "none",
       "models": [
         {
-          "id": "qwen4",
-          "name": "Qwen4 35B-A3B",
+          "id": "muse-glimmer",
+          "name": "Muse Glimmer 1.5 30B",
           "reasoning": true,
           "input": [
             "text",
@@ -15,7 +15,12 @@
           ],
           "contextWindow": 131072,
           "compat": {
-            "thinkingFormat": "qwen-chat-template"
+            "thinkingFormat": "openai"
+          },
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "xhigh": "xhigh"
           }
         }
       ]

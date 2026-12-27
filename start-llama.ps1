@@ -1,26 +1,19 @@
-# Serves Qwen4 35B-A3B for pi on http://127.0.0.1:9318. The first run
-# downloads the model (about 31 GB) into the Hugging Face cache.
+# Serves Muse Glimmer 1.5 30B for pi on http://127.0.0.1:9318. The first run
+# downloads the model (about 16 GB) into the Hugging Face cache.
 $ErrorActionPreference = "Stop"
 
 $llamaArgs = @(
   "serve"
-  "-hf", "unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL"
-  "--alias", "qwen4"
+  "-hf", "unsloth/Muse-Glimmer-1.5-30B-GGUF:UD-Q3_K_XL"
+  "--alias", "muse-glimmer"
   "--host", "127.0.0.1"
   "--port", "9318"
   "--sleep-idle-seconds", "600"
   "--n-gpu-layers", "all"
   "--flash-attn", "on"
-  # The experts don't fit in 16 GB of VRAM: they stay in RAM, and the GPU
-  # keeps a cache of the ones used most.
-  "--cpu-moe"
-  "--moe-cache-mib", "4096"
-  # The n-gram embedding (the second shard) is read from disk as needed.
-  "--load-mode", "mmap"
-  "--lazy-mode", "on"
-  "-ot", "per_layer_token_embd=CPU"
-  "--spec-type", "draft-mtp"
-  "--spec-draft-n-max", "2"
+  # The model and its context take 14.5 of the 16 GB of VRAM, so the image
+  # encoder stays in RAM.
+  "--no-mmproj-offload"
   # A subagent gets its own slot in one shared KV pool. When it runs, the
   # waiting session's slot is saved to the RAM prompt cache and restored
   # afterwards.
@@ -30,8 +23,9 @@ $llamaArgs = @(
   "--cache-ram", "4096"
   "--temp", "1.0"
   "--top-p", "0.95"
-  "--top-k", "20"
-  "--min-p", "0"
+  "--top-k", "64"
+  # For requests that name no effort: the model's own default is xhigh.
+  "--reasoning-effort", "low"
 )
 
 & llama @llamaArgs
