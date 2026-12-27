@@ -1,31 +1,44 @@
 # pi-setup-windows
 
-**Model:** [ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF, `IQ3_XXS`](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF),
-een quant die met 128k context en een drafter (die het antwoorden versnelt) past op
-GPU's met 16 GB, zoals de RX 9070 XT.
-
 Een lokale AI-assistent voor Windows 11: [pi](https://pi.dev) in een chatvenster,
-met Muse Glimmer 1.5 30B die via llama.cpp op je eigen pc draait.
+met een model dat via llama.cpp op je eigen pc draait. Gemaakt voor GPU's met
+16 GB, zoals de RX 9070 XT.
 
 ## Installeren
 
-Je hebt ongeveer 20 GB vrij nodig op een SSD.
+Je hebt ongeveer 55 GB vrij nodig op een SSD.
 
-1. Klik op deze pagina op **Code → Download ZIP** en pak het bestand uit.
-2. Dubbelklik op `install.cmd`. Als Windows waarschuwt, kies je **Uitvoeren**
-   (**Run**). Beantwoord de vragen die het stelt met **Y**.
-3. Er opent een venster met de modelserver, dat de eerste keer het model
-   downloadt (ongeveer 17 GB). Wacht tot er staat dat hij luistert (*listening*).
+1. [Download de ZIP](https://github.com/o-x-e-y/pi-setup-windows/archive/refs/heads/main.zip)
+   en pak hem uit.
+2. Dubbelklik op `install.cmd`. Waarschuwt Windows, kies dan **Uitvoeren**
+   (**Run**). Beantwoord vragen met **Y**.
+3. Er opent een venster dat de modellen downloadt (ongeveer 48 GB). Wacht tot er
+   staat dat de server luistert (*listening*).
 4. Open **Pi** vanuit het Startmenu, kies een map en stel je vraag.
+
+**Had je deze setup al?** Open **Update Pi** in het Startmenu en ga verder bij
+stap 3. Modellen die je al hebt, worden niet opnieuw gedownload.
+
+## Modellen
+
+Kies je model in Pi. Wisselen duurt even, want er past er maar één tegelijk in het
+geheugen.
+
+- **Muse Glimmer 1.5 30B** (standaard): het nauwkeurigst, maar vult bijna al het
+  videogeheugen.
+  [ISTA-DASLab, `IQ3_XXS`](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF)
+- **Qwen4 35B-A3B**: laat meer videogeheugen vrij voor andere programma's.
+  [Unsloth, `UD-Q3_K_XL`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q3_K_XL)
 
 ## Goed om te weten
 
 - **Update Pi** in het Startmenu installeert de nieuwste versie van deze setup.
 - De modelserver start als je inlogt en haalt het model na 10 minuten zonder
   gebruik uit het geheugen, dus het eerste antwoord na een pauze duurt langer.
-- Het model vult bijna al het videogeheugen. Sluit het venster van de modelserver
-  voordat je een game start; Pi start hem weer als je Pi opent. Is Pi ineens heel
-  traag, sluit dan andere programma's die de videokaart gebruiken.
+- Sluit het venster van de modelserver voordat je een game start. Pi start hem weer
+  als je Pi opent.
+- Is Pi ineens heel traag, sluit dan andere programma's die de videokaart
+  gebruiken, of kies Qwen4.
 - De tekst is in het begin klein: stel de lettergrootte in onder **Settings** in
   Pi (15 werkt goed).
 - Pi controleert wat het model wil doen voordat het gebeurt: wachtwoorden en
@@ -36,4 +49,4 @@ Je hebt ongeveer 20 GB vrij nodig op een SSD.
 - Vraagt Windows om beheerdersrechten terwijl Pi bezig is, dan is dat Pi. Klik
   alleen op Ja als het past bij wat je vroeg. Start Pi niet als administrator.
 - Opent Pi niet, dan staat het logboek in `%LOCALAPPDATA%\pi-web.log`. Draait het
-  model slecht, dan staan de instellingen in `start-llama.ps1`.
+  model slecht, dan staan de instellingen in `models.ini`.

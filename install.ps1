@@ -17,17 +17,20 @@ function Update-Path {
 # The installers run in their own PowerShell, as their docs do, so an `exit`
 # in them doesn't end this script.
 function Install-Tool($Name, $Url) {
-  if (Get-Command $Name -ErrorAction SilentlyContinue) {
-    Write-Host "$Name is already installed"
-    return
-  }
   Write-Host "Installing $Name"
   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm $Url | iex"
   if ($LASTEXITCODE) { throw "The $Name installer failed with exit code $LASTEXITCODE" }
   Update-Path
 }
 
-Install-Tool pi https://pi.dev/install.ps1
+if (Get-Command pi -ErrorAction SilentlyContinue) {
+  Write-Host "pi is already installed"
+} else {
+  Install-Tool pi https://pi.dev/install.ps1
+}
+# Stopped so that it restarts with the new settings. The installer updates an
+# older llama.cpp, which may not know the models in models.ini.
+Get-Process llama -ErrorAction SilentlyContinue | Stop-Process -Force
 Install-Tool llama https://llama.app/install.ps1
 
 $agentDir = if ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR } else { Join-Path $HOME ".pi/agent" }
@@ -83,8 +86,8 @@ $writer.Dispose()
 # The shortcuts run the scripts from here, so the downloaded folder can go.
 $setupDir = Join-Path $env:LOCALAPPDATA "pi-setup"
 New-Item -ItemType Directory -Force $setupDir | Out-Null
-foreach ($script in "start-llama.ps1", "open-pi.ps1", "update.ps1") {
-  Copy-Item (Join-Path $PSScriptRoot $script) $setupDir -Force
+foreach ($file in "start-llama.ps1", "models.ini", "open-pi.ps1", "update.ps1") {
+  Copy-Item (Join-Path $PSScriptRoot $file) $setupDir -Force
 }
 
 $shell = New-Object -ComObject WScript.Shell
@@ -113,16 +116,8 @@ if (-not $NoAutostart) {
   Write-Host "llama-server now starts minimized when you log in"
 }
 
-$client = New-Object Net.Sockets.TcpClient
-try {
-  $client.Connect("127.0.0.1", 9318)
-  Write-Host "llama-server is already running. If this update changed the model, close its window and open Pi to load the new one."
-} catch {
-  Start-Process powershell.exe -ArgumentList $serverArgs
-  Write-Host "Started llama-server in a new window"
-} finally {
-  $client.Dispose()
-}
+Start-Process powershell.exe -ArgumentList $serverArgs
+Write-Host "Started llama-server in a new window"
 
 Write-Host ""
 Write-Host "Done. Open Pi from the Start menu. It can answer once the model server's window says it's listening."
