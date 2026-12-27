@@ -30,7 +30,8 @@ if (Get-Command pi -ErrorAction SilentlyContinue) {
 }
 # Stopped so that it restarts with the new settings. The installer updates an
 # older llama.cpp, which may not know the models in models.ini.
-Get-Process llama -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe' AND CommandLine LIKE '%start-llama.ps1%'" |
+  ForEach-Object { taskkill /T /F /PID $_.ProcessId | Out-Null }
 Install-Tool llama https://llama.app/install.ps1
 
 $agentDir = if ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR } else { Join-Path $HOME ".pi/agent" }
